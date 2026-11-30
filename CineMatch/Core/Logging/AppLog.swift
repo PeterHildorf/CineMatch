@@ -12,7 +12,7 @@ import Synchronization
 ///
 /// - Log den RÅ fejl der, hvor den opstår (fx i en service), før den oversættes til en generel fejl.
 /// - Log aldrig adgangskoder, tokens eller e-mails.
-/// - `nonisolated` og trådsikker, så den kan bruges fra actors (fx `ModelStore`) og baggrundsopgaver.
+/// - `nonisolated` og trådsikker, så den kan bruges fra actors (fx `ConditionalNeighborModelStore`) og baggrundsopgaver.
 nonisolated final class AppLog: Sendable {
     static let shared = AppLog()
 

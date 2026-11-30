@@ -30,7 +30,7 @@ extension MovieDataService {
     }
 
     /// Simpel søgning for services uden deres egen (mocks, lokal JSON): filtrér titler på delstreng.
-    /// `OnDeviceMovieDataService` overskriver den med modellens hurtige indeks-søgning.
+    /// Services med eget søgeindeks kan overskrive den.
     func search(_ query: String) async throws -> [Title] {
         let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !key.isEmpty else { return [] }
