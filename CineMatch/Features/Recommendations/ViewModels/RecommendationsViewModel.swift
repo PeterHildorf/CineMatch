@@ -27,7 +27,7 @@ final class RecommendationsViewModel {
         var id: Int { recommendation.movieID }
         var displayTitle: String { title?.title ?? "Movie #\(recommendation.movieID)" }
 
-        /// Handlingsbeskrivelse: fra filmkataloget, ellers fra TMDB (Mikkels katalog har ingen).
+        /// Handlingsbeskrivelse: fra filmkataloget, ellers fra TMDB (kataloget har ingen).
         var overview: String? {
             if let overview = title?.overview, !overview.isEmpty { return overview }
             return media?.overview
@@ -455,8 +455,6 @@ final class RecommendationsViewModel {
         switch error as? RecommendationServiceError {
         case .tooFewLikes:
             return "\(TasteInput.likes.requirementText) in Swipe, so we know what you enjoy."
-        case .tooFewRatings:
-            return "\(TasteInput.starRatings.requirementText), so we know what you enjoy."
         case .notReady:
             return "The recommendation model couldn't be loaded. Please try again."
         case .unauthorized:

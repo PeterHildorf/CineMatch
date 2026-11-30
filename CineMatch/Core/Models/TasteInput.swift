@@ -10,8 +10,6 @@
 enum TasteInput: Equatable, Sendable {
     /// Five positive opinions, used by the active conditional model's onboarding policy.
     case likes
-    /// Mikkels model: alle sete film.
-    case starRatings
 
     /// Så mange svar skal der til, før modellen kender brugerens smag.
     static let minimumCount = 5
@@ -20,7 +18,6 @@ enum TasteInput: Equatable, Sendable {
     var requirementText: String {
         switch self {
         case .likes: "Rate at least \(Self.minimumCount) movies Great or Fantastic"
-        case .starRatings: "Rate at least \(Self.minimumCount) movies you've seen"
         }
     }
 }

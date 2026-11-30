@@ -7,7 +7,7 @@
 /// den kommer fra. Fx "Because you liked Inception · Director: Christopher Nolan · Themes: dream, heist".
 ///
 /// Data kommer fra TMDB (`TitleMedia`) og filmkataloget (`Title`). Mangler data, vises bare grundteksten.
-/// Bemærk: Mikkels model anbefaler ud fra, hvad lignende seere kunne lide. De fælles træk forklarer
+/// Bemærk: modellen anbefaler ud fra, hvad lignende seere kunne lide. De fælles træk forklarer
 /// sammenhængen for brugeren, men er ikke det, modellen regner på.
 enum RecommendationReason {
     /// Højst så mange grupper ("Director", "Cast" …) efter grundteksten.

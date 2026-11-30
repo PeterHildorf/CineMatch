@@ -62,7 +62,7 @@ struct RecommendationRow: View {
         }
     }
 
-    /// "1999 · Action, Sci-Fi". År 0 = ukendt (nogle titler i Mikkels katalog) og vises ikke.
+    /// "1999 · Action, Sci-Fi". År 0 = ukendt (nogle titler i kataloget) og vises ikke.
     static func subtitle(for title: Title) -> String {
         let genres = title.genres.prefix(3).joined(separator: ", ")
         guard title.year > 0 else { return genres }

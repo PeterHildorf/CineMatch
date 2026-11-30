@@ -25,7 +25,6 @@ final class AppContainer {
     }
 
     let authService: any AuthService
-    let stars: ModelPipeline
     let swipe: ModelPipeline
     /// Plakater og streamingtjenester (TMDB).
     let mediaService: any TitleMediaService
@@ -38,14 +37,12 @@ final class AppContainer {
     /// Uden den deler alle brugere `preferencesService` (fint i previews og tests).
     init(
         authService: any AuthService,
-        stars: ModelPipeline,
         swipe: ModelPipeline,
         mediaService: any TitleMediaService = MockTitleMediaService(),
         preferencesService: any PreferencesService = MockPreferencesService(),
         makePreferencesService: ((String) -> any PreferencesService)? = nil
     ) {
         self.authService = authService
-        self.stars = stars
         self.swipe = swipe
         self.mediaService = mediaService
         self.makePreferencesService = makePreferencesService ?? { _ in preferencesService }
@@ -59,10 +56,9 @@ final class AppContainer {
     /// Results belong to the current session. Clear them before another user can open Today.
     func clearRecommendations() async {
         await swipe.recommendationService.clearRecommendations()
-        await stars.recommendationService.clearRecommendations()
     }
 
-    /// Rigtige services, hvis Secrets.plist og modelfilerne findes – ellers mocks.
+    /// Rigtige services, hvis Secrets.plist og modelfilen findes – ellers mocks.
     static func live() -> AppContainer {
         // TMDB-nøglen ligger i Secrets.plist. Mangler den, vises pladsholdere i stedet for plakater.
         let mediaService: any TitleMediaService = TMDBConfig.load()
@@ -85,7 +81,6 @@ final class AppContainer {
 
         let container = AppContainer(
             authService: authService,
-            stars: starPipeline(storage: canonicalStorage),
             swipe: conditionalPipeline(
                 store: conditionalStore,
                 canonical: canonicalStorage,
@@ -117,26 +112,6 @@ final class AppContainer {
             signals = SupabaseTasteSignalService(client: client, pipeline: pipeline)
             eventLogger = SupabaseRecommendationEventLogger(client: client, pipeline: pipeline)
         }
-    }
-
-    /// Mikkels model, hvis `cinematch_mf.json` ligger i appen. Ellers falske anbefalinger.
-    private static func starPipeline(storage: Storage) -> ModelPipeline {
-        let signals = storage.signals
-        guard MFModelStore.isAvailable() else {
-            return ModelPipeline(
-                movieDataService: LocalJSONMovieDataService(),
-                signalService: signals,
-                recommendationService: MockRecommendationService(delay: .seconds(2)),
-                eventLogger: storage.eventLogger
-            )
-        }
-        let store = MFModelStore()
-        return ModelPipeline(
-            movieDataService: MFMovieDataService(store: store),
-            signalService: signals,
-            recommendationService: MFRecommendationService(store: store, tasteSignalService: signals),
-            eventLogger: storage.eventLogger
-        )
     }
 
     /// Missing or invalid model data fails closed. Demo data is only used in explicit demo mode.
@@ -176,12 +151,11 @@ final class AppContainer {
             AppLog.shared.error("-freshUser: couldn't sign in as \(testUser.email)", error)
             return
         }
-        for pipeline in [stars, swipe] {
-            do {
-                try await pipeline.signalService.deleteAllSignals()
-            } catch {
-                AppLog.shared.error("-freshUser: couldn't delete answers", error)
-            }
+        // Sletter både de nye svar (`stars`) og de gamle (`swipe`, `search`).
+        do {
+            try await swipe.signalService.deleteAllSignals()
+        } catch {
+            AppLog.shared.error("-freshUser: couldn't delete answers", error)
         }
         // Streamingtjenester, så valget vises først igen.
         do {
@@ -204,21 +178,18 @@ final class AppContainer {
     static func demo() -> AppContainer {
         let mediaService: any TitleMediaService = TMDBConfig.load()
             .map { TMDBMediaService(credential: $0.credential) } ?? MockTitleMediaService.demo
-        func pipeline() -> ModelPipeline {
-            let signals = MockTasteSignalService()
-            return ModelPipeline(
-                movieDataService: MockMovieDataService(titles: DemoData.swipeTitles, catalog: DemoData.titles),
-                signalService: signals,
-                recommendationService: MockRecommendationService(
-                    nextResult: DemoData.recommendations, delay: .seconds(1), tasteSignalService: signals
-                )
+        let signals = MockTasteSignalService()
+        let pipeline = ModelPipeline(
+            movieDataService: MockMovieDataService(titles: DemoData.swipeTitles, catalog: DemoData.titles),
+            signalService: signals,
+            recommendationService: MockRecommendationService(
+                nextResult: DemoData.recommendations, delay: .seconds(1), tasteSignalService: signals
             )
-        }
+        )
         AppLog.shared.info("Demo mode: mock data, no Supabase or model files")
         return AppContainer(
             authService: MockAuthService(storedSession: MockAuthService.sampleSession),
-            stars: pipeline(),
-            swipe: pipeline(),
+            swipe: pipeline,
             mediaService: mediaService,
             preferencesService: MockPreferencesService()
         )
@@ -228,11 +199,6 @@ final class AppContainer {
     static func mock(signedIn: Bool = false) -> AppContainer {
         AppContainer(
             authService: MockAuthService(storedSession: signedIn ? MockAuthService.sampleSession : nil),
-            stars: ModelPipeline(
-                movieDataService: MockMovieDataService(),
-                signalService: MockTasteSignalService(),
-                recommendationService: MockRecommendationService(delay: .seconds(1))
-            ),
             swipe: ModelPipeline(
                 movieDataService: MockMovieDataService(),
                 signalService: MockTasteSignalService(),

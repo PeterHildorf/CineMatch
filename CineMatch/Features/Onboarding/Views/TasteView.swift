@@ -163,12 +163,10 @@ struct TasteView: View {
         }
         let missing = TasteInput.minimumCount - viewModel.progressCount
         switch (viewModel.input, viewModel.hasEnoughForRecommendations) {
-        case (.likes, true), (.starRatings, true):
+        case (.likes, true):
             return "\(viewModel.seenCount) rated · the more you rate, the better your picks"
         case (.likes, false):
             return "Rate \(missing) more \(missing == 1 ? "movie" : "movies") Great or Fantastic to get picks"
-        case (.starRatings, false):
-            return "Rate \(missing) more \(missing == 1 ? "movie" : "movies") you've seen to get picks"
         }
     }
 

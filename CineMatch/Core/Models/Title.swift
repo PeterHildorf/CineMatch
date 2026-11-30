@@ -14,7 +14,7 @@ struct Title: Codable, Hashable, Identifiable, Sendable {
     let year: Int
     /// Genrer på engelsk, fx "Comedy" og "Science Fiction".
     let genres: [String]
-    /// Fra modelfilen. `nil` for film fra den gamle MovieLens-liste.
+    /// Fra filmkataloget. `nil` uden data.
     var director: String? = nil
     /// Skuespillere som kommasepareret streng, fx "Adam Driver, Greta Gerwig". `nil` uden data.
     /// Bruges til at søge på skuespiller og vise dem på rækken.

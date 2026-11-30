@@ -6,7 +6,6 @@
 /// Fejl, som resten af appen forstår – uanset om anbefalingerne laves lokalt eller af en server.
 enum RecommendationServiceError: Error, Equatable {
     case tooFewLikes        // brugeren har liket for få film
-    case tooFewRatings      // brugeren har givet stjerner til for få film (Mikkels model)
     case notReady           // modellen kunne ikke indlæses
     case unauthorized       // sessionen er udløbet
     case network            // ingen forbindelse / timeout

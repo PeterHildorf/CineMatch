@@ -4,7 +4,7 @@
 //
 
 /// Én anbefaling fra modellen.
-/// Laves lokalt af `OnDeviceRecommendationService`.
+/// Laves lokalt af `ConditionalNeighborRecommendationService`.
 struct Recommendation: Codable, Hashable, Identifiable, Sendable {
     /// Placering 1–5.
     let rank: Int
